@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>给姐姐的表白信</title>
+<style>
+  :root{
+    --ink:#5b3542;
+    --ink-soft:#8a5a6a;
+    --rose:#e56b8c;
+    --rose-deep:#c94f73;
+    --rose-soft:#f7c3d2;
+    --paper:#fffaf4;
+    --cream:#fff3e6;
+    --gold:#d9a84e;
+    --gold-soft:#f2d492;
+    --shadow:0 24px 60px rgba(201,79,115,.22), 0 4px 16px rgba(201,79,115,.12);
+    --serif:"Kaiti SC","STKaiti","KaiTi","Songti SC","STSong","Noto Serif SC",serif;
+    --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;color:var(--ink);font-family:var(--sans);
+    background:
+      radial-gradient(110% 70% at 50% -10%, #ffe9ef 0%, rgba(255,233,239,0) 60%),
+      radial-gradient(90% 60% at 85% 110%, #ffe3c9 0%, rgba(255,227,201,0) 55%),
+      linear-gradient(165deg,#fff6f0 0%,#ffeef3 46%,#ffdfe9 100%);
+    overflow-x:hidden;
+  }
+  button{font-family:inherit;cursor:pointer}
+  button:focus-visible{outline:3px solid rgba(217,168,78,.75);outline-offset:3px}
+
+  /* ---------- floating petals & sparkles ---------- */
+  .sky{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .petal{
+    position:absolute;top:-6vh;border-radius:90% 4px 90% 4px;
+    background:linear-gradient(135deg,rgba(255,183,203,.85),rgba(244,143,177,.55));
+    animation:fall linear infinite;will-change:transform,opacity;
+  }
+  .spark{
+    position:absolute;background:var(--gold-soft);
+    clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+    animation:twinkle ease-in-out infinite;will-change:transform,opacity;
+  }
+  @keyframes fall{
+    0%{transform:translate3d(0,-6vh,0) rotate(0deg);opacity:0}
+    8%{opacity:.9}
+    50%{transform:translate3d(4vw,52vh,0) rotate(210deg)}
+    92%{opacity:.8}
+    100%{transform:translate3d(-3vw,112vh,0) rotate(430deg);opacity:0}
+  }
+  @keyframes twinkle{
+    0%,100%{transform:scale(.55) rotate(0deg);opacity:.25}
+    50%{transform:scale(1.15) rotate(35deg);opacity:.95}
+  }
+
+  /* ---------- layout ---------- */
+  .stage{
+    position:relative;z-index:1;min-height:100dvh;
+    display:flex;flex-direction:column;align-items:center;
+    padding:calc(20px + env(safe-area-inset-top,0px)) 18px
+            calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .view{display:none;width:100%;max-width:600px;flex:1;flex-direction:column}
+  .view.active{display:flex}
+  .view.enter{animation:viewIn .65s cubic-bezier(.22,.9,.3,1) both}
+  @keyframes viewIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+  /* ---------- cover ---------- */
+  .cover{align-items:center;text-align:center;justify-content:center;gap:0}
+  .cover-date{
+    font-size:13px;letter-spacing:.34em;color:var(--ink-soft);
+    margin:0 0 14px;text-indent:.34em;
+  }
+  .cover h1{
+    font-family:var(--serif);font-weight:700;
+    font-size:clamp(34px,9.5vw,52px);line-height:1.25;margin:0;color:var(--ink);
+  }
+  .cover h1 .accent{color:var(--rose-deep)}
+  .cover-sub{margin:16px 0 0;font-size:15px;line-height:1.8;color:var(--ink-soft)}
+  .ornament{display:flex;align-items:center;gap:10px;margin:26px 0 4px;color:var(--gold)}
+  .ornament::before,.ornament::after{
+    content:"";height:1px;width:52px;
+    background:linear-gradient(90deg,transparent,var(--gold-soft));
+  }
+  .ornament::after{background:linear-gradient(90deg,var(--gold-soft),transparent)}
+  .ornament svg{width:15px;height:15px;fill:var(--rose)}
+
+  /* envelope */
+  .envelope-wrap{margin:34px 0 8px;perspective:900px}
+  .envelope{
+    position:relative;width:min(330px,82vw);aspect-ratio:1.55;
+    filter:drop-shadow(0 26px 34px rgba(201,79,115,.30));
+  }
+  .env-letter{
+    position:absolute;left:5%;right:5%;top:6%;height:88%;z-index:1;
+    background:linear-gradient(180deg,#fffdf8,var(--cream));
+    border-radius:8px;border:1px solid #f3ddc8;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+    padding-top:14px;gap:7px;
+    transition:transform 1s cubic-bezier(.3,.8,.3,1) .45s;
+  }
+  .env-letter .line{height:5px;border-radius:3px;background:#f4cdd9}
+  .env-letter .line:nth-child(1){width:44%}
+  .env-letter .line:nth-child(2){width:64%}
+  .env-letter .line:nth-child(3){width:54%}
+  .env-body{
+    position:absolute;inset:0;z-index:2;border-radius:10px;overflow:hidden;
+    background:linear-gradient(160deg,#f9b8cb,#f293b1 60%,#ec7d9f);
+  }
+  .env-body::before,.env-body::after{
+    content:"";position:absolute;inset:0;
+  }
+  .env-body::before{
+    background:linear-gradient(115deg,rgba(255,255,255,.34),rgba(255,255,255,0) 46%);
+    clip-path:polygon(0 0,52% 56%,0 100%);
+  }
+  .env-body::after{
+    background:linear-gradient(-115deg,rgba(190,70,105,.20),rgba(190,70,105,0) 48%);
+    clip-path:polygon(100% 0,48% 56%,100% 100%);
+  }
+  .env-bottom{
+    position:absolute;inset:0;z-index:3;
+    background:linear-gradient(0deg,rgba(255,214,226,.85),rgba(255,214,226,0) 70%);
+    clip-path:polygon(0 100%,50% 42%,100% 100%);
+  }
+  .env-flap{
+    position:absolute;left:0;right:0;top:0;height:56%;z-index:4;
+    background:linear-gradient(180deg,#f7a8bf,#ef87a6);
+    clip-path:polygon(0 0,100% 0,50% 100%);
+    transform-origin:top center;
+    transition:transform .8s cubic-bezier(.4,.7,.3,1),z-index 0s .4s;
+    border-radius:10px 10px 0 0;
+  }
+  .env-seal{
+    position:absolute;left:50%;top:47%;z-index:5;
+    width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;
+    background:radial-gradient(circle at 34% 30%,#f28bab,#d84f78 68%,#c23e66);
+    box-shadow:0 8px 18px rgba(178,52,92,.45),inset 0 0 0 3px rgba(255,255,255,.28);
+    display:grid;place-items:center;
+    transition:opacity .45s ease,transform .45s ease;
+    animation:sealPulse 2.6s ease-in-out infinite;
+  }
+  .env-seal svg{width:25px;height:25px;fill:#fff5f7}
+  @keyframes sealPulse{0%,100%{scale:1}50%{scale:1.06}}
+  .envelope.opening .env-flap{transform:rotateX(178deg);z-index:0}
+  .envelope.opening .env-seal{opacity:0;transform:scale(.6);animation:none}
+  .envelope.opening .env-letter{transform:translateY(-46%)}
+  .env-caption{
+    margin-top:18px;font-family:var(--serif);font-size:16px;
+    letter-spacing:.5em;text-indent:.5em;color:var(--ink-soft);
+  }
+
+  .btn-primary{
+    margin-top:30px;border:0;border-radius:999px;min-height:56px;
+    padding:15px 46px;font-size:17px;font-weight:600;letter-spacing:.14em;text-indent:.14em;
+    color:#fff;background:linear-gradient(135deg,#ef7d9f,var(--rose-deep));
+    box-shadow:0 14px 30px rgba(201,79,115,.38),inset 0 1px 0 rgba(255,255,255,.45);
+    transition:transform .2s ease,box-shadow .2s ease;
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 18px 36px rgba(201,79,115,.44),inset 0 1px 0 rgba(255,255,255,.45)}
+  .btn-primary:active{transform:translateY(0) scale(.98)}
+  .cover-from{margin-top:22px;font-size:13px;color:var(--ink-soft);letter-spacing:.2em;text-indent:.2em}
+
+  /* ---------- story ---------- */
+  .progress-row{display:flex;align-items:center;gap:14px;padding:6px 2px 0}
+  .progress-track{
+    flex:1;height:5px;border-radius:3px;background:rgba(229,107,140,.20);overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;width:0;border-radius:3px;
+    background:linear-gradient(90deg,var(--gold-soft),var(--rose));
+    transition:width .7s cubic-bezier(.3,.8,.3,1);
+  }
+  .progress-num{font-size:13px;color:var(--ink-soft);letter-spacing:.12em;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+  .paper{
+    position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;
+    margin-top:20px;padding:clamp(30px,7vw,52px) clamp(24px,7vw,48px);
+    background:
+      linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,0) 120px),
+      var(--paper);
+    border:1px solid #f6e2d4;border-radius:22px;box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .paper::before{
+    content:"";position:absolute;inset:10px;border:1px solid rgba(217,168,78,.34);
+    border-radius:15px;pointer-events:none;
+  }
+  .paper-heart{
+    position:absolute;right:-26px;bottom:-30px;width:150px;height:150px;
+    fill:rgba(247,195,210,.38);transform:rotate(-14deg);pointer-events:none;
+  }
+  .step-kicker{
+    display:flex;align-items:center;justify-content:center;gap:9px;margin-bottom:22px;
+    font-size:12px;letter-spacing:.4em;color:var(--gold);
+  }
+  .step-kicker span{margin-right:-.4em}
+  .step-kicker svg{width:13px;height:13px;fill:var(--rose);flex:none}
+  .step-text{
+    position:relative;font-family:var(--serif);color:var(--ink);
+    font-size:clamp(20px,5.4vw,24px);line-height:1.95;margin:0;
+    text-wrap:pretty;word-break:break-word;text-align:justify;
+  }
+  .step-text.big{font-size:clamp(38px,11vw,54px);line-height:1.55;text-align:center}
+  .step-text.mid{font-size:clamp(27px,7.6vw,36px);line-height:1.7;text-align:center}
+  .step-text .hl{color:var(--rose-deep);font-weight:700}
+  .step-text .quote{
+    display:block;font-size:clamp(27px,7.8vw,38px);line-height:1.6;
+    color:var(--rose-deep);font-weight:700;text-align:center;margin-bottom:22px;
+  }
+  .step-text .rest{display:block;text-align:center;font-size:clamp(19px,5.2vw,23px)}
+  .step-text .pop{
+    display:inline-block;color:var(--rose-deep);font-weight:700;
+    animation:popIn .7s cubic-bezier(.2,1.6,.4,1) .35s both;
+  }
+  @keyframes popIn{0%{transform:scale(.6) rotate(-4deg);opacity:0}100%{transform:scale(1) rotate(-1.5deg);opacity:1}}
+  .char{display:inline-block;opacity:0;animation:charIn .55s ease both}
+  @keyframes charIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .fade-block{animation:fadeUp .9s cubic-bezier(.22,.9,.3,1) both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+  .spark-burst{position:absolute;inset:0;pointer-events:none}
+  .spark-burst i{
+    position:absolute;background:var(--gold);
+    clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+    animation:burst 1.6s ease-out both;
+  }
+  @keyframes burst{
+    0%{opacity:0;transform:scale(.3) rotate(0deg)}
+    35%{opacity:1}
+    100%{opacity:0;transform:scale(1.25) rotate(70deg) translateY(-16px)}
+  }
+
+  .controls{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:20px 2px 2px;
+  }
+  .btn-ghost{
+    border:1px solid rgba(201,79,115,.4);background:rgba(255,255,255,.6);
+    color:var(--rose-deep);border-radius:999px;min-height:50px;padding:12px 24px;
+    font-size:15px;font-weight:600;letter-spacing:.08em;
+    transition:opacity .25s ease,transform .2s ease;
+  }
+  .btn-ghost:active{transform:scale(.97)}
+  .btn-ghost[disabled]{opacity:0;pointer-events:none}
+  .btn-next{
+    border:0;border-radius:999px;min-height:52px;padding:13px 38px;
+    font-size:16px;font-weight:600;letter-spacing:.14em;text-indent:.14em;color:#fff;
+    background:linear-gradient(135deg,#ef7d9f,var(--rose-deep));
+    box-shadow:0 12px 26px rgba(201,79,115,.36),inset 0 1px 0 rgba(255,255,255,.45);
+    transition:transform .2s ease;
+  }
+  .btn-next:active{transform:scale(.97)}
+  .hint-line{text-align:center;font-size:12px;color:var(--ink-soft);opacity:.75;margin:12px 0 0;letter-spacing:.1em}
+
+  /* ---------- choice & celebration ---------- */
+  .center-view{align-items:center;text-align:center;justify-content:center}
+  .big-heart{position:relative;width:118px;height:118px;margin-bottom:8px}
+  .big-heart svg.main{width:100%;height:100%;fill:url(#heartGrad);filter:drop-shadow(0 16px 26px rgba(201,79,115,.4))}
+  .big-heart.beat{animation:beat 1.5s ease-in-out infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.09)}28%{transform:scale(1)}42%{transform:scale(1.07)}56%{transform:scale(1)}}
+  .choice-q{
+    font-family:var(--serif);font-weight:700;margin:18px 0 0;
+    font-size:clamp(26px,7.4vw,38px);line-height:1.65;color:var(--ink);text-wrap:balance;
+  }
+  .choice-q .hl{color:var(--rose-deep)}
+  .choice-sub{margin:16px 0 0;font-size:15px;color:var(--ink-soft);line-height:1.8;min-height:27px}
+  .choice-sub.tease{color:var(--rose-deep);font-family:var(--serif);font-size:18px;animation:teaseIn .45s ease both}
+  @keyframes teaseIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+  .choice-btns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:34px}
+  .btn-yes{
+    border:0;border-radius:999px;min-height:58px;padding:15px 52px;
+    font-size:18px;font-weight:700;letter-spacing:.2em;text-indent:.2em;color:#fff;
+    background:linear-gradient(135deg,#ef7d9f,var(--rose-deep));
+    box-shadow:0 16px 34px rgba(201,79,115,.42),inset 0 1px 0 rgba(255,255,255,.5);
+    transition:transform .35s cubic-bezier(.2,1.4,.4,1),scale .15s ease;
+  }
+  .btn-yes:active{scale:.96}
+  /* “再想想” floats: it stays in flow (so the layout never jumps) and
+     dodges to a new spot via transform each time it is tapped; the
+     wiggle uses the separate rotate property so it composes with the move. */
+  .btn-think{
+    position:relative;z-index:6;isolation:isolate;
+    border:1px solid rgba(201,79,115,.45);background:rgba(255,255,255,.65);
+    color:var(--rose-deep);border-radius:999px;min-height:58px;padding:15px 38px;
+    font-size:16px;font-weight:600;letter-spacing:.14em;text-indent:.14em;
+    box-shadow:0 10px 24px rgba(201,79,115,.18);
+    transition:transform .55s cubic-bezier(.3,1.15,.35,1),color .5s ease,
+               border-color .5s ease,box-shadow .5s ease,scale .15s ease;
+  }
+  .btn-think::before{
+    content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;
+    background:linear-gradient(135deg,#ef7d9f,var(--rose-deep));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
+    opacity:0;transition:opacity .55s ease;
+  }
+  .btn-think:active{scale:.96}
+  .btn-think.wiggle{animation:wiggle .5s ease}
+  @keyframes wiggle{0%,100%{rotate:0deg}25%{rotate:-2.4deg}60%{rotate:2deg}}
+  .think-label{display:inline-block;transition:opacity .26s ease,transform .26s ease}
+  .btn-think.label-swap .think-label{opacity:0;transform:scale(.7) translateY(4px)}
+  .btn-think.morphing{
+    color:#fff;border-color:transparent;
+    box-shadow:0 16px 34px rgba(201,79,115,.42);
+  }
+  .btn-think.morphing::before{opacity:1}
+  .celebrate-title{
+    font-family:var(--serif);font-weight:700;margin:20px 0 0;
+    font-size:clamp(28px,8vw,42px);line-height:1.55;color:var(--ink);text-wrap:balance;
+  }
+  .celebrate-title .hl{color:var(--rose-deep)}
+  .celebrate-sub{
+    font-family:var(--serif);margin:18px 0 0;font-size:clamp(18px,5vw,22px);
+    line-height:1.9;color:var(--ink-soft);text-wrap:balance;
+  }
+  .end-btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:38px}
+  .burst-heart{position:fixed;z-index:5;pointer-events:none;will-change:transform,opacity}
+  .burst-heart svg{display:block;fill:var(--rose)}
+
+  /* ---------- full letter ---------- */
+  .letter-head{text-align:center;padding:8px 0 4px}
+  .letter-head h2{
+    font-family:var(--serif);font-size:clamp(26px,7vw,34px);margin:0;color:var(--ink);
+  }
+  .letter-head p{margin:10px 0 0;font-size:13px;letter-spacing:.3em;text-indent:.3em;color:var(--ink-soft)}
+  .letter-sheet{
+    margin-top:22px;padding:clamp(28px,7vw,46px) clamp(24px,7vw,44px);
+    background:var(--paper);border:1px solid #f6e2d4;border-radius:22px;box-shadow:var(--shadow);
+    position:relative;
+  }
+  .letter-sheet::before{
+    content:"";position:absolute;inset:10px;border:1px solid rgba(217,168,78,.34);
+    border-radius:15px;pointer-events:none;
+  }
+  .letter-sheet p{
+    font-family:var(--serif);font-size:clamp(18px,5vw,21px);line-height:2;
+    margin:0 0 1.15em;color:var(--ink);text-wrap:pretty;text-align:justify;
+  }
+  .letter-sheet p:last-of-type{margin-bottom:0}
+  .letter-sheet p.opening{font-size:clamp(20px,5.6vw,24px);text-align:left}
+  .letter-end{display:flex;justify-content:center;margin-top:30px;color:var(--rose)}
+  .letter-end svg{width:22px;height:22px;fill:var(--rose)}
+  .letter-btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;padding:26px 0 6px}
+
+  @media (max-height:640px){
+    .envelope-wrap{margin-top:20px}
+    .cover-sub{margin-top:10px}
+    .btn-primary{margin-top:22px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+    .char{opacity:1}
+    .petal,.spark{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="sky" id="sky" aria-hidden="true"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="heartGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f48fb1"/>
+      <stop offset=".55" stop-color="#e56b8c"/>
+      <stop offset="1" stop-color="#c94f73"/>
+    </linearGradient>
+    <path id="heartPath" d="M50 88C20 64 4 46 4 28 4 13 15 3 28 3c9 0 17 5 22 13C55 8 63 3 72 3c13 0 24 10 24 25 0 18-16 36-46 60z"/>
+  </defs>
+</svg>
+
+<main class="stage">
+
+  <!-- cover -->
+  <section class="view cover active" id="view-cover" aria-labelledby="cover-title">
+    <p class="cover-date">2027 · 01 · 01</p>
+    <h1 id="cover-title" tabindex="-1">给<span class="accent">姐姐</span>的一封信</h1>
+    <p class="cover-sub">有一句话，酒酒想认认真真说给你听。<br/>先说好，要耐心看下去哦。</p>
+    <div class="ornament" aria-hidden="true">
+      <svg viewBox="0 0 100 92"><use href="#heartPath"/></svg>
+    </div>
+    <div class="envelope-wrap" aria-hidden="true">
+      <div class="envelope" id="envelope">
+        <div class="env-letter">
+          <div class="line"></div><div class="line"></div><div class="line"></div>
+        </div>
+        <div class="env-body"></div>
+        <div class="env-bottom"></div>
+        <div class="env-flap"></div>
+        <div class="env-seal"><svg viewBox="0 0 100 92"><use href="#heartPath"/></svg></div>
+      </div>
+      <p class="env-caption">姐姐亲启</p>
+    </div>
+    <button class="btn-primary" id="btn-open" type="button">打开信</button>
+    <p class="cover-from">—— 酒酒</p>
+  </section>
+
+  <!-- story -->
+  <section class="view" id="view-story" aria-label="信的内容">
+    <div class="progress-row">
+      <div class="progress-track" role="progressbar" id="progress-bar"
+           aria-label="阅读进度" aria-valuemin="1" aria-valuemax="15" aria-valuenow="1">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <span class="progress-num" id="progress-num">1 / 15</span>
+    </div>
+    <div class="paper">
+      <svg class="paper-heart" viewBox="0 0 100 92" aria-hidden="true"><use href="#heartPath"/></svg>
+      <div class="spark-burst" id="spark-burst" aria-hidden="true"></div>
+      <div class="step-kicker" aria-hidden="true">
+        <svg viewBox="0 0 100 92"><use href="#heartPath"/></svg>
+        <span id="step-kicker-text">酒酒的话</span>
+      </div>
+      <p class="step-text" id="step-text" aria-live="polite"></p>
+    </div>
+    <div class="controls">
+      <button class="btn-ghost" id="btn-prev" type="button">上一段</button>
+      <button class="btn-next" id="btn-next" type="button">继续</button>
+    </div>
+    <p class="hint-line">慢慢看，不着急，酒酒陪着你一段一段读</p>
+  </section>
+
+  <!-- choice -->
+  <section class="view center-view" id="view-choice" aria-labelledby="choice-q">
+    <div class="big-heart beat" aria-hidden="true">
+      <svg class="main" viewBox="0 0 100 92"><use href="#heartPath"/></svg>
+    </div>
+    <h2 class="choice-q" id="choice-q" tabindex="-1">那你愿不愿意正式做我的<span class="hl">女朋友</span>，<br/>也一直做我的<span class="hl">姐姐</span>？</h2>
+    <p class="choice-sub" id="choice-sub" aria-live="polite">姐姐的回答，酒酒都认真听着。</p>
+    <div class="choice-btns">
+      <button class="btn-yes" id="btn-yes" type="button">愿意</button>
+      <button class="btn-think" id="btn-think" type="button"><span class="think-label" id="think-label">再想想</span></button>
+    </div>
+  </section>
+
+  <!-- celebration -->
+  <section class="view center-view" id="view-celebrate" aria-labelledby="celebrate-title">
+    <div class="big-heart beat" aria-hidden="true">
+      <svg class="main" viewBox="0 0 100 92"><use href="#heartPath"/></svg>
+    </div>
+    <h2 class="celebrate-title" id="celebrate-title" tabindex="-1">那从今天起，<br/>姐姐就是酒酒的<span class="hl">女朋友</span>啦</h2>
+    <p class="celebrate-sub">慢慢来，慢慢改，<br/>慢慢把日子过成我们想要的样子。</p>
+    <div class="end-btns">
+      <button class="btn-next" id="btn-full-1" type="button">查看完整信件</button>
+      <button class="btn-ghost" id="btn-replay-1" type="button">重新播放</button>
+    </div>
+  </section>
+
+  <!-- full letter -->
+  <section class="view" id="view-letter" aria-labelledby="letter-title">
+    <div class="letter-head">
+      <h2 id="letter-title" tabindex="-1">给姐姐的一封信</h2>
+      <p>2027年1月1日 · 酒酒</p>
+    </div>
+    <article class="letter-sheet" id="letter-sheet"></article>
+    <div class="letter-btns">
+      <button class="btn-ghost" id="btn-letter-back" type="button">返回</button>
+      <button class="btn-next" id="btn-replay-2" type="button">重新播放</button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* The letter, exactly as written. */
+  var STEPS = [
+    { text:"姐姐。", kind:"big", kicker:"先喊一声" },
+    { text:"姐姐，我喜欢你。", kind:"big", kicker:"认真地说" },
+    { text:"姐姐，我喜欢你，你愿意做我女朋友吗？", kind:"mid", kicker:"最想问的话" },
+    { text:"这是一封表白信，信的内容只有十三个字，我喜欢你，你可以做我女朋友吗？", kind:"body", kicker:"十三个字" },
+    { text:"十三个字是假的，姐姐你会不会怪我骗你呀，应该不会吧，我相信我的姐姐懂我，我之所以那么写是我想让你知道这份信将要表达的是什么，有点啰嗦了，但是姐姐你也不要介意，耐心的看下去咯，我写文章就是喜欢铺垫的多一些，嘻嘻。", kind:"playful", kicker:"嘻嘻，被骗到了吧" },
+    { text:"姐姐，我们相识于2026年11月14日，现在已经是2027年1月1日了诶，感觉这段时间过的快快的，和姐姐相处的日子是很开心的，两个人的相遇真的就是莫名其妙的诶，你和我都不知道会发展成这样，两个人冥冥之中就相遇了，然后碰撞出了激烈的火花，姐姐，你觉着这个火花是什么样的呢？会是一个什么样的呢？", kind:"body", kicker:"从相识到今天" },
+    { text:"我猜嗷，应是炽热的，是真诚的，是经久不衰的！", kind:"mid", kicker:"那个火花", spark:true },
+    { text:"姐姐，还记得我们是怎么认识的吗？", kind:"mid", kicker:"还记得吗" },
+    { text:"“许愿有一个弟弟，结果等来了一个酒酒。”酒酒是好酒酒还是坏酒酒呀，什么时候好什么时候坏呀，嘿嘿。", kind:"wish", kicker:"许下的愿" },
+    { text:"姐姐，我好喜欢你的占有欲和控制欲诶，可以再强烈些嘛，别人可能会觉着这是控制，可是我觉着这是你对我的喜欢才会让你的这种欲望变得愈发强烈诶，我喜欢你管着我，这是在意我呀，不仅如此还会让你惦记我，占为己有。", kind:"body", kicker:"喜欢被你管着" },
+    { text:"当然咯，我也知道喜欢不能只靠嘴上说说，我会变得更强大，还会改掉不好的习惯，会变得更可靠，也会学着好好爱你，有一天我也会成长起来，成为姐姐可靠的护盾的。", kind:"body", kicker:"酒酒的保证" },
+    { text:"姐姐，你当初许愿想要一个弟弟，结果等来了一个酒酒。", kind:"wish2", kicker:"等来了一个酒酒" },
+    { text:"那你愿不愿意正式做我的女朋友，也一直做我的姐姐……（省略一大堆见不得人的称呼）", kind:"mid", kicker:"正式地问你" },
+    { text:"以后不管开心还是难过，我都会陪在你身边，就像你曾经对我说的那句话，慢慢来，慢慢改，慢慢把日子过成我们想要的样子。", kind:"body", kicker:"慢慢来" },
+    { text:"我喜欢你姐姐，很认真的喜欢喜欢你~", kind:"big", kicker:"最后再说一次", spark:true }
+  ];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var views = {
+    cover:$("view-cover"), story:$("view-story"), choice:$("view-choice"),
+    celebrate:$("view-celebrate"), letter:$("view-letter")
+  };
+  var current = "cover", letterReturn = "celebrate", step = 0, thinkCount = 0;
+  var thinkScale = 1, yesScale = 1, thinkDX = 0, thinkDY = 0;
+  var morphing = false, accepted = false, morphTimer = null;
+
+  function show(name, focusId){
+    Object.keys(views).forEach(function(k){ views[k].classList.toggle("active", k===name); });
+    current = name;
+    var v = views[name];
+    v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter");
+    window.scrollTo(0,0);
+    if(focusId){ var el = $(focusId); if(el) el.focus({preventScroll:true}); }
+  }
+
+  /* ---------- ambient petals & sparkles ---------- */
+  (function makeSky(){
+    if(reduced) return;
+    var sky = $("sky"), i, el;
+    for(i=0;i<16;i++){
+      el = document.createElement("span"); el.className = "petal";
+      var s = 9 + Math.random()*13;
+      el.style.width = s+"px"; el.style.height = (s*0.82)+"px";
+      el.style.left = (Math.random()*100)+"vw";
+      el.style.animationDuration = (11+Math.random()*12)+"s";
+      el.style.animationDelay = (-Math.random()*16)+"s";
+      el.style.opacity = "0";
+      sky.appendChild(el);
+    }
+    for(i=0;i<22;i++){
+      el = document.createElement("span"); el.className = "spark";
+      var t = 7 + Math.random()*11;
+      el.style.width = t+"px"; el.style.height = t+"px";
+      el.style.left = (Math.random()*100)+"vw";
+      el.style.top = (Math.random()*92)+"vh";
+      el.style.animationDuration = (2.4+Math.random()*3.2)+"s";
+      el.style.animationDelay = (-Math.random()*4)+"s";
+      sky.appendChild(el);
+    }
+  })();
+
+  /* ---------- step rendering ---------- */
+  var stepText = $("step-text"), kicker = $("step-kicker-text"),
+      fill = $("progress-fill"), num = $("progress-num"), bar = $("progress-bar"),
+      btnPrev = $("btn-prev"), btnNext = $("btn-next"), burst = $("spark-burst");
+
+  function charSpans(text, baseDelay){
+    var frag = document.createDocumentFragment();
+    text.split("").forEach(function(ch, i){
+      var s = document.createElement("span");
+      s.className = "char"; s.textContent = ch;
+      s.style.animationDelay = (reduced ? 0 : baseDelay + i*0.09) + "s";
+      frag.appendChild(s);
+    });
+    return frag;
+  }
+
+  function renderStep(){
+    var s = STEPS[step];
+    kicker.textContent = s.kicker;
+    stepText.className = "step-text";
+    stepText.textContent = "";
+    burst.textContent = "";
+
+    if(s.kind === "big" || s.kind === "mid"){
+      stepText.classList.add(s.kind);
+      stepText.appendChild(charSpans(s.text, 0.15));
+    } else if(s.kind === "playful"){
+      var cut = "十三个字是假的";
+      var pop = document.createElement("span");
+      pop.className = "pop"; pop.textContent = cut;
+      var rest = document.createElement("span");
+      rest.className = "fade-block"; rest.style.animationDelay = ".55s";
+      rest.textContent = s.text.slice(cut.length);
+      stepText.appendChild(pop); stepText.appendChild(rest);
+    } else if(s.kind === "wish"){
+      var q = "“许愿有一个弟弟，结果等来了一个酒酒。”";
+      var quote = document.createElement("span");
+      quote.className = "quote fade-block"; quote.textContent = q;
+      var rest2 = document.createElement("span");
+      rest2.className = "rest fade-block"; rest2.style.animationDelay = ".6s";
+      rest2.textContent = s.text.slice(q.length);
+      stepText.appendChild(quote); stepText.appendChild(rest2);
+    } else if(s.kind === "wish2"){
+      stepText.classList.add("mid");
+      var a = "姐姐，你当初许愿想要一个弟弟，";
+      var b = "结果等来了一个酒酒。";
+      stepText.appendChild(charSpans(a, 0.1));
+      var hl = document.createElement("span"); hl.className = "hl";
+      hl.appendChild(charSpans(b, 0.1 + a.length*0.09));
+      stepText.appendChild(hl);
+    } else {
+      var block = document.createElement("span");
+      block.className = "fade-block"; block.textContent = s.text;
+      stepText.appendChild(block);
+    }
+
+    if(s.spark && !reduced){
+      for(var i=0;i<14;i++){
+        var p = document.createElement("i");
+        var size = 9 + Math.random()*14;
+        p.style.width = size+"px"; p.style.height = size+"px";
+        p.style.left = (6+Math.random()*88)+"%";
+        p.style.top = (8+Math.random()*76)+"%";
+        p.style.animationDelay = (Math.random()*0.7)+"s";
+        burst.appendChild(p);
+      }
+    }
+
+    fill.style.width = ((step+1)/STEPS.length*100) + "%";
+    num.textContent = (step+1) + " / " + STEPS.length;
+    bar.setAttribute("aria-valuenow", String(step+1));
+    btnPrev.disabled = step === 0;
+    btnNext.textContent = step === STEPS.length-1 ? "说完了" : "继续";
+  }
+
+  btnNext.addEventListener("click", function(){
+    if(step < STEPS.length-1){ step++; renderStep(); }
+    else { show("choice", "choice-q"); }
+  });
+  btnPrev.addEventListener("click", function(){
+    if(step > 0){ step--; renderStep(); }
+  });
+  document.addEventListener("keydown", function(e){
+    if(current !== "story") return;
+    if(e.key === "ArrowRight"){ btnNext.click(); }
+    else if(e.key === "ArrowLeft"){ btnPrev.click(); }
+  });
+
+  /* ---------- cover / replay ---------- */
+  var envelope = $("envelope"), opening = false;
+  $("btn-open").addEventListener("click", function(){
+    if(opening) return; opening = true;
+    envelope.classList.add("opening");
+    step = 0; renderStep();
+    setTimeout(function(){
+      show("story");
+      opening = false;
+    }, reduced ? 60 : 1650);
+  });
+
+  function replay(){
+    envelope.classList.remove("opening");
+    step = 0; thinkCount = 0;
+    thinkScale = 1; yesScale = 1; thinkDX = 0; thinkDY = 0;
+    morphing = false; accepted = false;
+    if(morphTimer){ clearTimeout(morphTimer); morphTimer = null; }
+    var sub = $("choice-sub");
+    sub.textContent = "姐姐的回答，酒酒都认真听着。";
+    sub.classList.remove("tease");
+    $("btn-yes").style.transform = "";
+    var think = $("btn-think");
+    think.classList.remove("morphing", "label-swap", "wiggle");
+    think.style.transform = "";
+    $("think-label").textContent = "再想想";
+    renderStep();
+    show("cover", "cover-title");
+  }
+  $("btn-replay-1").addEventListener("click", replay);
+  $("btn-replay-2").addEventListener("click", replay);
+
+  /* ---------- choice ---------- */
+  var btnYes = $("btn-yes"), btnThink = $("btn-think"),
+      thinkLabel = $("think-label"), choiceSub = $("choice-sub");
+  var teases = [
+    "姐姐再想想嘛",
+    "真的不再考虑一下吗？",
+    "酒酒都等急了",
+    "姐姐，你就答应酒酒嘛"
+  ];
+
+  function applyThinkTransform(){
+    btnThink.style.transform =
+      "translate(" + thinkDX + "px," + thinkDY + "px) scale(" + thinkScale + ")";
+  }
+
+  /* The button's untransformed layout box, in viewport coordinates.
+     offsetLeft/Top ignore transforms, so this stays true mid-animation
+     and the button (and its keyboard focus) never leaves the DOM. */
+  function thinkNatural(){
+    var op = btnThink.offsetParent || document.body;
+    var r = op.getBoundingClientRect();
+    return {
+      left: r.left + op.clientLeft + btnThink.offsetLeft,
+      top: r.top + op.clientTop + btnThink.offsetTop,
+      width: btnThink.offsetWidth,
+      height: btnThink.offsetHeight
+    };
+  }
+
+  /* Safe area for the floating button: on screen, below the prompt line
+     (so it never covers the heart, question or prompt), near the choice
+     column on wide screens, and clear of the “愿意” button. */
+  function thinkBounds(nat){
+    var w = nat.width * thinkScale, h = nat.height * thinkScale;
+    var margin = 18;
+    var subRect = choiceSub.getBoundingClientRect();
+    var viewRect = views.choice.getBoundingClientRect();
+    var bottomPad = parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue("--bottom-padding")
+    ) || 0;
+    var minX = Math.max(margin, viewRect.left - 170);
+    var maxX = Math.min(window.innerWidth - margin - w, viewRect.right + 170 - w);
+    if(maxX < minX){
+      minX = margin;
+      maxX = Math.max(minX, window.innerWidth - margin - w);
+    }
+    var screenMaxY = window.innerHeight - margin - bottomPad - h;
+    var minY = subRect.bottom + 12;
+    var maxY = Math.min(screenMaxY, subRect.bottom + 380);
+    if(maxY < minY) maxY = screenMaxY;
+    if(maxY < minY) minY = maxY; /* very short screen: staying on screen wins */
+    return { w:w, h:h, minX:minX, maxX:maxX, minY:minY, maxY:maxY };
+  }
+
+  function overlapsYes(x, y, w, h){
+    var r = btnYes.getBoundingClientRect(), pad = 26;
+    return x < r.right + pad && x + w > r.left - pad &&
+           y < r.bottom + pad && y + h > r.top - pad;
+  }
+
+  function moveThink(){
+    var nat = thinkNatural(), b = thinkBounds(nat);
+    var curX = nat.left + thinkDX + (nat.width - b.w) / 2;
+    var curY = nat.top + thinkDY + (nat.height - b.h) / 2;
+    var curCX = curX + b.w / 2, curCY = curY + b.h / 2;
+    var tx = null, ty = null, i, x, y;
+    for(i = 0; i < 80; i++){
+      x = b.minX + Math.random() * Math.max(0, b.maxX - b.minX);
+      y = b.minY + Math.random() * Math.max(0, b.maxY - b.minY);
+      if(overlapsYes(x, y, b.w, b.h)) continue;
+      if(Math.hypot(x + b.w/2 - curCX, y + b.h/2 - curCY) < 110) continue;
+      tx = x; ty = y; break;
+    }
+    if(tx === null){ /* tight space: take the farthest safe corner/edge */
+      var spots = [
+        [b.minX, b.minY], [b.maxX, b.minY], [b.minX, b.maxY], [b.maxX, b.maxY],
+        [(b.minX + b.maxX) / 2, b.maxY],
+        [b.minX, (b.minY + b.maxY) / 2], [b.maxX, (b.minY + b.maxY) / 2]
+      ];
+      var best = -1;
+      spots.forEach(function(s){
+        if(overlapsYes(s[0], s[1], b.w, b.h)) return;
+        var d = Math.hypot(s[0] + b.w/2 - curCX, s[1] + b.h/2 - curCY);
+        if(d > best){ best = d; tx = s[0]; ty = s[1]; }
+      });
+      if(tx === null){ tx = b.minX; ty = b.maxY; }
+    }
+    thinkDX = tx - nat.left - (nat.width - b.w) / 2;
+    thinkDY = ty - nat.top - (nat.height - b.h) / 2;
+    applyThinkTransform();
+  }
+
+  /* Keep the floated button inside the safe area after a resize/rotation. */
+  window.addEventListener("resize", function(){
+    if(current !== "choice" || thinkCount === 0 || accepted) return;
+    var nat = thinkNatural(), b = thinkBounds(nat);
+    var x = nat.left + thinkDX + (nat.width - b.w) / 2;
+    var y = nat.top + thinkDY + (nat.height - b.h) / 2;
+    x = Math.min(Math.max(x, b.minX), b.maxX);
+    y = Math.min(Math.max(y, b.minY), b.maxY);
+    thinkDX = x - nat.left - (nat.width - b.w) / 2;
+    thinkDY = y - nat.top - (nat.height - b.h) / 2;
+    applyThinkTransform();
+  });
+
+  function acceptYes(){
+    if(accepted) return;
+    accepted = true;
+    show("celebrate", "celebrate-title");
+    celebrate();
+  }
+
+  /* Fifth click: “再想想” melts into “愿意” right where it floats,
+     then the same celebration as tapping “愿意” itself. */
+  function morphToYes(){
+    morphing = true;
+    btnThink.classList.add("morphing");
+    thinkScale = 1.04; /* grow back a touch, centre stays put */
+    applyThinkTransform();
+    if(reduced){
+      thinkLabel.textContent = "愿意";
+      morphTimer = setTimeout(acceptYes, 80);
+      return;
+    }
+    btnThink.classList.add("label-swap");
+    morphTimer = setTimeout(function(){
+      thinkLabel.textContent = "愿意";
+      btnThink.classList.remove("label-swap");
+      morphTimer = setTimeout(acceptYes, 620);
+    }, 270);
+  }
+
+  btnThink.addEventListener("click", function(){
+    if(morphing || accepted) return;
+    thinkCount++;
+    if(thinkCount >= 5){ morphToYes(); return; }
+    choiceSub.textContent = teases[thinkCount - 1];
+    choiceSub.classList.remove("tease"); void choiceSub.offsetWidth;
+    choiceSub.classList.add("tease");
+    btnThink.classList.remove("wiggle"); void btnThink.offsetWidth;
+    btnThink.classList.add("wiggle");
+    if(thinkCount === 3){
+      thinkScale = 0.88;
+      yesScale = 1.12;
+      btnYes.style.transform = "scale(" + yesScale + ")";
+    }
+    moveThink();
+  });
+
+  btnYes.addEventListener("click", acceptYes);
+
+  function celebrate(){
+    if(reduced) return;
+    var colors = ["#e56b8c","#f48fb1","#c94f73","#f2d492","#f7c3d2"];
+    for(var i=0;i<42;i++){
+      (function(i){
+        var wrap = document.createElement("div");
+        wrap.className = "burst-heart";
+        var size = 13 + Math.random()*26;
+        wrap.innerHTML = '<svg width="'+size+'" height="'+(size*0.92)+'" viewBox="0 0 100 92"><use href="#heartPath"/></svg>';
+        wrap.firstChild.style.fill = colors[i % colors.length];
+        var x = 8 + Math.random()*84;
+        wrap.style.left = x+"vw";
+        wrap.style.bottom = "-40px";
+        document.body.appendChild(wrap);
+        var drift = (Math.random()-0.5)*130;
+        var rise = window.innerHeight*(0.72+Math.random()*0.4);
+        var anim = wrap.animate([
+          { transform:"translate(0,0) rotate(0deg)", opacity:0 },
+          { transform:"translate("+(drift*0.4)+"px,"+(-rise*0.35)+"px) rotate("+((Math.random()-0.5)*50)+"deg)", opacity:1, offset:0.25 },
+          { transform:"translate("+drift+"px,"+(-rise)+"px) rotate("+((Math.random()-0.5)*90)+"deg)", opacity:0 }
+        ], { duration:2600+Math.random()*1900, delay:Math.random()*900, easing:"cubic-bezier(.25,.7,.35,1)" });
+        anim.onfinish = function(){ wrap.remove(); };
+      })(i);
+    }
+  }
+
+  /* ---------- full letter ---------- */
+  (function buildLetter(){
+    var sheet = $("letter-sheet");
+    STEPS.forEach(function(s, i){
+      var p = document.createElement("p");
+      if(i < 3) p.className = "opening";
+      p.textContent = s.text;
+      sheet.appendChild(p);
+    });
+    var end = document.createElement("div");
+    end.className = "letter-end"; end.setAttribute("aria-hidden","true");
+    end.innerHTML = '<svg viewBox="0 0 100 92"><use href="#heartPath"/></svg>';
+    sheet.appendChild(end);
+  })();
+
+  $("btn-full-1").addEventListener("click", function(){
+    letterReturn = "celebrate";
+    show("letter", "letter-title");
+  });
+  $("btn-letter-back").addEventListener("click", function(){
+    show(letterReturn);
+  });
+
+  renderStep();
+})();
+</script>
+</body>
+</html>
